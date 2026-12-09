@@ -1,6 +1,6 @@
 `timescale 1ns/1ns
 
-`define MONITOR "%0t | DIR=%b | SRC=%d | DEST=%d | LEN=%d | BUSY=%b | DONE=%b | ERR=%b"
+`define MONITOR "%d | DIR=%b | SRC=%d | DEST=%d | LEN=%d | BUSY=%b | DONE=%b | ERR=%b"
 
 
 module DMA_tb;
@@ -24,6 +24,7 @@ DMA_TOP #(.WIDTH(WIDTH), .DEPTH(DEPTH)
 .transfer_len(transfer_len), .DMA_BUSY(DMA_BUSY), .DMA_DONE(DMA_DONE).DMA_ERR(DMA_ERR));
 
 initial begin
+	$monitor(`MONITOR,clk,direction,src_addr,dest_addr,transfer_len,DMA_BUSY,DMA_DONE,DMA_ERR);
 	clk = 0;
 	forever #5 clk = ~clk;
 end
