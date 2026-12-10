@@ -26,3 +26,5 @@ module DMA_TOP #(parameter WIDTH = 8, DEPTH = 32)
 
   DMA_RAM #(.WIDTH(WIDTH), .DEPTH(DEPTH))
   RAM_BLK_1 (.io_line(data_bus), .WS(WS_1), .CS(CS_1), .OE(OE_1), .addr(addr_1));
+
+endmodule
