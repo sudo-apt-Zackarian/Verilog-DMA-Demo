@@ -48,7 +48,6 @@ task RESET;
 	dest_addr = 0;
 	transfer_len = 0; 
 	
-	//repeat POSEDGE 3 times
 	@(posedge clk);
 	@(posedge clk);
 	@(posedge clk);
