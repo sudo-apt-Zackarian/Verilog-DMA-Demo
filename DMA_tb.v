@@ -1,8 +1,7 @@
 `timescale 1ns/1ns
 
 `define MONITOR "%0t | DIR=%b | SRC=%d | DEST=%d | LEN=%d | BUSY=%b | DONE=%b | ERR=%b"
-
-
+//TESTBENCH FOR THE TOP FILE
 module DMA_tb;
 
 localparam WIDTH = 8;
@@ -14,15 +13,19 @@ reg [ADDR_WIDTH:0] transfer_len;
 
 wire DMA_BUSY,DMA_DONE, DMA_ERR;
 
-integer i,j;
+integer i,j,z;
 
 reg [WIDTH-1:0] expected_data;
 reg clk, rst_n, DMA_en, direction;
 
+
+//INSTANTIATE THE TOP FILE
 DMA_TOP #(.WIDTH(WIDTH), .DEPTH(DEPTH)
 ) DUT (.clk(clk), .rst_n(rst_n), .DMA_en(DMA_en), .direction(direction), .src_addr(src_addr), .dest_addr(dest_addr), 
 .transfer_len(transfer_len), .DMA_BUSY(DMA_BUSY), .DMA_DONE(DMA_DONE), .DMA_ERR(DMA_ERR));
 
+
+//SET UP CLK AND MONITOR
 initial begin
 	$monitor(`MONITOR,$time,direction,src_addr,dest_addr,transfer_len,DMA_BUSY,DMA_DONE,DMA_ERR);
 	clk = 0;
@@ -30,7 +33,7 @@ initial begin
 end
 
 
-//init RAM blocks
+//RAM INIT
 initial begin
 	for (i = 0; i < DEPTH;	i = i + 1) begin
 		DUT.RAM_BLK_0.memory[i] = 0;
@@ -38,6 +41,7 @@ initial begin
 	end
 end
 
+//RESET TASK
 task RESET;
 	begin
 	$display("RESET");
@@ -47,6 +51,7 @@ task RESET;
 	src_addr = 0;
 	dest_addr = 0;
 	transfer_len = 0; 
+	
 	
 	@(posedge clk);
 	@(posedge clk);
@@ -58,7 +63,8 @@ task RESET;
 	end
 endtask
 
-
+//INITIALIZE BOTH MEMORY BLOCKS WITH UNIQUE VALUES SO AS 
+//ITS EASY TO DISCERN WHICH WAY DATA GOES
 task INIT_MEM;
     	begin
         for (i = 0; i < DEPTH; i = i + 1) begin
@@ -68,6 +74,8 @@ task INIT_MEM;
     end
 endtask
 
+
+//DMA TRANSFER DATA TASK
 task DMA_TRANS;
 	input integer dir,src,dest,len;
 	begin
@@ -81,14 +89,12 @@ task DMA_TRANS;
 		dest_addr = dest;
 		transfer_len = len;
 		DMA_en = 1;
-		
-		
-		
+
 		@(negedge clk)
 		DMA_en = 0;
 		
 		wait (DMA_DONE || DMA_ERR);
-		//error checker
+		//ERROR CHECK
 		if (DMA_DONE) begin
 			for (j = 0; j < len; j = j+1) begin
 				if (dir == 0) begin
@@ -108,13 +114,14 @@ task DMA_TRANS;
 	end
 endtask
 		
+//TASK SENDS INVALID TRANSFER TO ENSURE FLAGS GO OFF
 task INVALID_TRANS;
-//check if error flag goes off
-input integer src,dest,len;
+input integer dir,src,dest,len;
 
 begin 
 	$display("INVALID TEST src = %d, dest =%d, len = %d", src,dest,len);
 	@(negedge clk);
+	direction = dir;
 	src_addr = src;
 	dest_addr = dest;
 	transfer_len = len;
@@ -129,8 +136,7 @@ end
 endtask
 
 task DUMP;
-//display all contents of the memory blocks
-	integer z;
+//DISPLAY ALL CONTENT OF MEMORY BLOCKS
 	begin
 	$display("DUMP");
 	for (z = 0; z < DEPTH; z = z + 1)
@@ -161,8 +167,8 @@ initial begin
 	DUMP;
 	DMA_TRANS(0,28,28,4);
 	DUMP;
-	INVALID_TRANS(0,0,0);
-	INVALID_TRANS(0,30,4);
+	INVALID_TRANS(0,0,0,0);
+	INVALID_TRANS(1,0,30,4);
 	$finish;
 end
 endmodule
